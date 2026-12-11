@@ -131,8 +131,8 @@ public class SuperShape extends GLSpatial {
 						pb.setZ(0.0);
 					}
 
-					Vector.vector3Sub(v1, pb, pa);
-					Vector.vector3Sub(v2, pd, pa);
+					difference(v1, pb, pa);
+					difference(v2, pd, pa);
 
 					// Calculate normal with cross product.
 				/*   i    j    k      i    j
@@ -225,6 +225,19 @@ public class SuperShape extends GLSpatial {
 		// Set number of vertices in object to the actual amount created.
 		setCount(params.currentVertex);
 		seal(gl);
+	}
+
+	/**
+	 * Stores the component-wise difference {@code a - b} in {@code dest}.
+	 *
+	 * @param dest the vector that receives the difference
+	 * @param a    the vector subtracted from
+	 * @param b    the vector to subtract
+	 */
+	private static void difference(Vector dest, Vector a, Vector b) {
+		dest.setX(a.getX() - b.getX());
+		dest.setY(a.getY() - b.getY());
+		dest.setZ(a.getZ() - b.getZ());
 	}
 
 	public static void superShapeMap(Vector point, float r1, float r2, float t, float p) {
