@@ -115,7 +115,7 @@ public class SuperShape extends GLSpatial {
 
 				if (r0 != 0 && r1 != 0 && r2 != 0 && r3 != 0) {
 					Vector pa = new Vector(), pb = new Vector(), pc = new Vector(), pd = new Vector();
-					Vector v1 = new Vector(), v2 = new Vector(), n = new Vector();
+					Vector n = new Vector();
 					double ca;
 					int i;
 					//float lenSq, invLenSq;
@@ -131,8 +131,8 @@ public class SuperShape extends GLSpatial {
 						pb.setZ(0.0);
 					}
 
-					Vector.vector3Sub(v1, pb, pa);
-					Vector.vector3Sub(v2, pd, pa);
+					Vector v1 = pb.subtract(pa);
+					Vector v2 = pd.subtract(pa);
 
 					// Calculate normal with cross product.
 				/*   i    j    k      i    j
