@@ -115,7 +115,7 @@ public class SuperShape extends GLSpatial {
 
 				if (r0 != 0 && r1 != 0 && r2 != 0 && r3 != 0) {
 					Vector pa = new Vector(), pb = new Vector(), pc = new Vector(), pd = new Vector();
-					Vector v1 = new Vector(), v2 = new Vector(), n = new Vector();
+					Vector n = new Vector();
 					double ca;
 					int i;
 					//float lenSq, invLenSq;
@@ -131,8 +131,8 @@ public class SuperShape extends GLSpatial {
 						pb.setZ(0.0);
 					}
 
-					vector3Sub(v1, pb, pa);
-					vector3Sub(v2, pd, pa);
+					Vector v1 = pb.subtract(pa);
+					Vector v2 = pd.subtract(pa);
 
 					// Calculate normal with cross product.
 				/*   i    j    k      i    j
@@ -232,16 +232,6 @@ public class SuperShape extends GLSpatial {
 		point.setX((Math.cos(t) * Math.cos(p) / r1 / r2));
 		point.setY((Math.sin(t) * Math.cos(p) / r1 / r2));
 		point.setZ((Math.sin(p) / r2));
-	}
-
-	/**
-	 * Stores the component-wise difference {@code v1 - v2} into {@code dest}.
-	 * Replaces the host-side {@code Vector.vector3Sub} helper removed from common.
-	 */
-	private static void vector3Sub(Vector dest, Vector v1, Vector v2) {
-		dest.setX(v1.getX() - v2.getX());
-		dest.setY(v1.getY() - v2.getY());
-		dest.setZ(v1.getZ() - v2.getZ());
 	}
 
 	public static class SuperShapeParams {
