@@ -34,7 +34,7 @@ public class GLDiffuseShader extends VertexShader implements CodeFeatures {
 		// pos.setAnnotation("attribute");
 		ExpressionAssignment tex = declare("texcoord", new ConstantValue<>(Pair.class,null));
 		// pos.setAnnotation("varying");
-		s.getVariables().add(tex);
+		s.getStatements().add(tex);
 
 		Scope<Variable> main = new Scope();
 		s.add(main);

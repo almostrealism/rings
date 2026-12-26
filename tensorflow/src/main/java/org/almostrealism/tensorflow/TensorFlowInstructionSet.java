@@ -17,6 +17,7 @@
 package org.almostrealism.tensorflow;
 
 import io.almostrealism.code.Execution;
+import io.almostrealism.code.ExpressionAssignment;
 import io.almostrealism.code.InstructionSet;
 import io.almostrealism.scope.Argument;
 import io.almostrealism.scope.Scope;
@@ -84,7 +85,10 @@ public class TensorFlowInstructionSet implements InstructionSet {
 		return tf -> {
 			arguments = scope.getArguments();
 			variables = tf.getVariables();
-			scope.getVariables().forEach(tf::addVariable);
+			scope.getStatements().stream()
+					.filter(ExpressionAssignment.class::isInstance)
+					.map(statement -> (ExpressionAssignment<?>) statement)
+					.forEach(tf::addVariable);
 			return tf.signature().build();
 		};
 	}
