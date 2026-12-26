@@ -43,7 +43,7 @@ public class TFScopeTest implements CodeFeatures {
 		TensorFlowConstant v = new TensorFlowConstant(1.0);
 
 		Scope<?> scope = new Scope<>();
-		scope.getVariables().add(destination.valueAt(0).assign(v));
+		scope.getStatements().add(destination.valueAt(0).assign(v));
 		System.out.println("Scope has " + scope.getArgumentVariables().size() + " arguments");
 
 		TensorFlowComputeContext ctx = new TensorFlowComputeContext();
