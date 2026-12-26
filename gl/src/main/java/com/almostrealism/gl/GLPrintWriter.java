@@ -19,6 +19,7 @@ package com.almostrealism.gl;
 import com.jogamp.opengl.GL2;
 import com.jogamp.opengl.util.texture.Texture;
 import io.almostrealism.code.ExpressionAssignment;
+import io.almostrealism.code.Statement;
 import io.almostrealism.expression.ConstantValue;
 import io.almostrealism.expression.Expression;
 import io.almostrealism.expression.InstanceReference;
@@ -45,7 +46,6 @@ import java.nio.IntBuffer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
@@ -831,21 +831,20 @@ public class GLPrintWriter extends GLDriver implements CodeFeatures {
 		ExpressionAssignment buffers = declare("buffers", new StaticReference<>(String.class, "{ position: positionBuffer, }"));
 		p.println(buffers);
 		Scope<Variable> bufferBinding = new Scope<>();
-		List<ExpressionAssignment<?>> vars = bufferBinding.getVariables();
+		List<Statement<?>> statements = bufferBinding.getStatements();
 		ExpressionAssignment numC = declare("numComponents", e(2));
-		vars.add(numC);
+		statements.add(numC);
 
 		ExpressionAssignment norm = declare("normalize", e(false));
-		vars.add(norm);
+		statements.add(norm);
 		ExpressionAssignment strd = declare("stride", e(0));
-		vars.add(strd);
+		statements.add(strd);
 		ExpressionAssignment offs = declare("offset", e(0));
-		vars.add(offs);
-		List<Method> methods = bufferBinding.getMethods();
-		methods.add(glMethod("bindBuffer",
+		statements.add(offs);
+		statements.add(glMethod("bindBuffer",
 				glParam("ARRAY_BUFFER"),
 				new StaticReference<>(null, "buffers.position")));
-		methods.add(glMethod("vertexAttribPointer",
+		statements.add(glMethod("vertexAttribPointer",
 				new StaticReference<>(Vector.class, "programInfo.attribLocations.vertexPosition"),
 				numC.getDestination(),
 				glParam("FLOAT"), norm.getDestination(),
@@ -854,17 +853,11 @@ public class GLPrintWriter extends GLDriver implements CodeFeatures {
 		//add
 //		gl.enableVertexAttribArray(
 //		        programInfo.attribLocations.vertexPosition);
-		methods.add(glMethod("enableVertexAttribArray",
+		statements.add(glMethod("enableVertexAttribArray",
 				new StaticReference<>(Vector.class, "programInfo.attribLocations.vertexPosition")));
 		
-		for (Iterator<ExpressionAssignment<?>> it = vars.iterator(); it.hasNext();) {
-			ExpressionAssignment v = it.next();
-			p.println(v);
-		}
-
-		for (Iterator iterator = methods.iterator(); iterator.hasNext();) {
-			Method method = (Method) iterator.next();
-			p.println(method);
+		for (Statement<?> statement : statements) {
+			p.println(statement);
 		}
 		
 		Method useP = glMethod("useProgram", new StaticReference<>(null, "programInfo.program"));
