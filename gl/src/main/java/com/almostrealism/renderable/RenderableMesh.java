@@ -20,12 +20,10 @@ import com.almostrealism.gl.GLDriver;
 import com.almostrealism.gl.GLPrintWriter;
 import com.jogamp.opengl.GL2;
 import io.almostrealism.code.ExpressionAssignment;
-import io.almostrealism.code.Statement;
 import io.almostrealism.expression.Expression;
 import io.almostrealism.expression.StaticReference;
 import io.almostrealism.lang.CodePrintWriter;
 import io.almostrealism.scope.Method;
-import io.almostrealism.scope.Scope;
 import io.almostrealism.scope.Variable;
 import org.almostrealism.CodeFeatures;
 import org.almostrealism.algebra.Vector;
@@ -35,6 +33,7 @@ import org.almostrealism.space.Triangle;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
@@ -144,20 +143,20 @@ public class RenderableMesh extends RenderableGeometry<Mesh> implements CodeFeat
 
 		ExpressionAssignment buffers = declare("buffers", new StaticReference<>(String.class, "{ position: positionBuffer, }"));
 		p.println(buffers);
-		Scope<Variable> bufferBinding = new Scope<Variable>();
-		List<Statement<?>> statements = bufferBinding.getStatements();
+		List<ExpressionAssignment<?>> vars = new ArrayList<>();
 		ExpressionAssignment numC = declare("numComponents", e(2));
-		statements.add(numC);
+		vars.add(numC);
 
 		ExpressionAssignment norm = declare("normalize", e(false));
-		statements.add(norm);
+		vars.add(norm);
 		ExpressionAssignment strd = declare("stride", e(0));
-		statements.add(strd);
+		vars.add(strd);
 		ExpressionAssignment offs = declare("offset", e(0));
-		statements.add(offs);
-		statements.add(glPrintWriter.glMethod("bindBuffer", glPrintWriter.glParam("ARRAY_BUFFER"),
+		vars.add(offs);
+		List<Method> methods = new ArrayList<>();
+		methods.add(glPrintWriter.glMethod("bindBuffer", glPrintWriter.glParam("ARRAY_BUFFER"),
 				new StaticReference<>(Vector.class, "buffers.position")));
-		statements.add(glPrintWriter.glMethod("vertexAttribPointer",
+		methods.add(glPrintWriter.glMethod("vertexAttribPointer",
 				new StaticReference<>(Vector.class, "programInfo.attribLocations.vertexPosition"),
 				numC.getDestination(),
 				glPrintWriter.glParam("FLOAT"), norm.getDestination(),
@@ -166,11 +165,16 @@ public class RenderableMesh extends RenderableGeometry<Mesh> implements CodeFeat
 		//add
 //		gl.enableVertexAttribArray(
 //		        programInfo.attribLocations.vertexPosition);
-		statements.add(glPrintWriter.glMethod("enableVertexAttribArray",
+		methods.add(glPrintWriter.glMethod("enableVertexAttribArray",
 				new StaticReference<>(Vector.class, "programInfo.attribLocations.vertexPosition")));
 		
-		for (Statement<?> statement : statements) {
-			p.println(statement);
+		for (Iterator<ExpressionAssignment<?>> it = vars.iterator(); it.hasNext();) {
+			ExpressionAssignment v = it.next();
+			p.println(v);
+		}
+		for (Iterator iterator = methods.iterator(); iterator.hasNext();) {
+			Method method = (Method) iterator.next();
+			p.println(method);
 		}
 		
 		Method useP = glPrintWriter.glMethod("useProgram", new StaticReference<>(null, "programInfo.program"));

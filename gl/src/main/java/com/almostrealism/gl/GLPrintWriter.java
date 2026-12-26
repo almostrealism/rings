@@ -19,7 +19,6 @@ package com.almostrealism.gl;
 import com.jogamp.opengl.GL2;
 import com.jogamp.opengl.util.texture.Texture;
 import io.almostrealism.code.ExpressionAssignment;
-import io.almostrealism.code.Statement;
 import io.almostrealism.expression.ConstantValue;
 import io.almostrealism.expression.Expression;
 import io.almostrealism.expression.InstanceReference;
@@ -27,7 +26,6 @@ import io.almostrealism.expression.IntegerConstant;
 import io.almostrealism.expression.StaticReference;
 import io.almostrealism.lang.CodePrintWriter;
 import io.almostrealism.scope.Method;
-import io.almostrealism.scope.Scope;
 import io.almostrealism.scope.Variable;
 import org.almostrealism.CodeFeatures;
 import org.almostrealism.algebra.Pair;
@@ -46,6 +44,7 @@ import java.nio.IntBuffer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
@@ -830,21 +829,21 @@ public class GLPrintWriter extends GLDriver implements CodeFeatures {
 
 		ExpressionAssignment buffers = declare("buffers", new StaticReference<>(String.class, "{ position: positionBuffer, }"));
 		p.println(buffers);
-		Scope<Variable> bufferBinding = new Scope<>();
-		List<Statement<?>> statements = bufferBinding.getStatements();
+		List<ExpressionAssignment<?>> vars = new ArrayList<>();
 		ExpressionAssignment numC = declare("numComponents", e(2));
-		statements.add(numC);
+		vars.add(numC);
 
 		ExpressionAssignment norm = declare("normalize", e(false));
-		statements.add(norm);
+		vars.add(norm);
 		ExpressionAssignment strd = declare("stride", e(0));
-		statements.add(strd);
+		vars.add(strd);
 		ExpressionAssignment offs = declare("offset", e(0));
-		statements.add(offs);
-		statements.add(glMethod("bindBuffer",
+		vars.add(offs);
+		List<Method> methods = new ArrayList<>();
+		methods.add(glMethod("bindBuffer",
 				glParam("ARRAY_BUFFER"),
 				new StaticReference<>(null, "buffers.position")));
-		statements.add(glMethod("vertexAttribPointer",
+		methods.add(glMethod("vertexAttribPointer",
 				new StaticReference<>(Vector.class, "programInfo.attribLocations.vertexPosition"),
 				numC.getDestination(),
 				glParam("FLOAT"), norm.getDestination(),
@@ -853,11 +852,17 @@ public class GLPrintWriter extends GLDriver implements CodeFeatures {
 		//add
 //		gl.enableVertexAttribArray(
 //		        programInfo.attribLocations.vertexPosition);
-		statements.add(glMethod("enableVertexAttribArray",
+		methods.add(glMethod("enableVertexAttribArray",
 				new StaticReference<>(Vector.class, "programInfo.attribLocations.vertexPosition")));
 		
-		for (Statement<?> statement : statements) {
-			p.println(statement);
+		for (Iterator<ExpressionAssignment<?>> it = vars.iterator(); it.hasNext();) {
+			ExpressionAssignment v = it.next();
+			p.println(v);
+		}
+
+		for (Iterator iterator = methods.iterator(); iterator.hasNext();) {
+			Method method = (Method) iterator.next();
+			p.println(method);
 		}
 		
 		Method useP = glMethod("useProgram", new StaticReference<>(null, "programInfo.program"));
