@@ -26,7 +26,6 @@ import io.almostrealism.expression.IntegerConstant;
 import io.almostrealism.expression.StaticReference;
 import io.almostrealism.lang.CodePrintWriter;
 import io.almostrealism.scope.Method;
-import io.almostrealism.scope.Scope;
 import io.almostrealism.scope.Variable;
 import org.almostrealism.CodeFeatures;
 import org.almostrealism.algebra.Pair;
@@ -830,8 +829,7 @@ public class GLPrintWriter extends GLDriver implements CodeFeatures {
 
 		ExpressionAssignment buffers = declare("buffers", new StaticReference<>(String.class, "{ position: positionBuffer, }"));
 		p.println(buffers);
-		Scope<Variable> bufferBinding = new Scope<>();
-		List<ExpressionAssignment<?>> vars = bufferBinding.getVariables();
+		List<ExpressionAssignment<?>> vars = new ArrayList<>();
 		ExpressionAssignment numC = declare("numComponents", e(2));
 		vars.add(numC);
 
@@ -841,7 +839,7 @@ public class GLPrintWriter extends GLDriver implements CodeFeatures {
 		vars.add(strd);
 		ExpressionAssignment offs = declare("offset", e(0));
 		vars.add(offs);
-		List<Method> methods = bufferBinding.getMethods();
+		List<Method> methods = new ArrayList<>();
 		methods.add(glMethod("bindBuffer",
 				glParam("ARRAY_BUFFER"),
 				new StaticReference<>(null, "buffers.position")));

@@ -24,7 +24,6 @@ import io.almostrealism.expression.Expression;
 import io.almostrealism.expression.StaticReference;
 import io.almostrealism.lang.CodePrintWriter;
 import io.almostrealism.scope.Method;
-import io.almostrealism.scope.Scope;
 import io.almostrealism.scope.Variable;
 import org.almostrealism.CodeFeatures;
 import org.almostrealism.algebra.Vector;
@@ -144,8 +143,7 @@ public class RenderableMesh extends RenderableGeometry<Mesh> implements CodeFeat
 
 		ExpressionAssignment buffers = declare("buffers", new StaticReference<>(String.class, "{ position: positionBuffer, }"));
 		p.println(buffers);
-		Scope<Variable> bufferBinding = new Scope<Variable>();
-		List<ExpressionAssignment<?>> vars = bufferBinding.getVariables();
+		List<ExpressionAssignment<?>> vars = new ArrayList<>();
 		ExpressionAssignment numC = declare("numComponents", e(2));
 		vars.add(numC);
 
@@ -155,7 +153,7 @@ public class RenderableMesh extends RenderableGeometry<Mesh> implements CodeFeat
 		vars.add(strd);
 		ExpressionAssignment offs = declare("offset", e(0));
 		vars.add(offs);
-		List<Method> methods = bufferBinding.getMethods();
+		List<Method> methods = new ArrayList<>();
 		methods.add(glPrintWriter.glMethod("bindBuffer", glPrintWriter.glParam("ARRAY_BUFFER"),
 				new StaticReference<>(Vector.class, "buffers.position")));
 		methods.add(glPrintWriter.glMethod("vertexAttribPointer",
