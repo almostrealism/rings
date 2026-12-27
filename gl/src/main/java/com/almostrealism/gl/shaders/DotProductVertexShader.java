@@ -26,8 +26,8 @@ public class DotProductVertexShader extends VertexShader implements ExpressionFe
 	@Override
 	public Scope getScope(KernelStructureContext context) {
 		Scope<Variable> s = new Scope();
-		s.getStatements().add(new Method("gl", "dotProduct"));
 		s.getStatements().add(declare("test", e(0.0f)));
+		s.getStatements().add(new Method("gl", "dotProduct"));
 		return s;
 	}
 }
